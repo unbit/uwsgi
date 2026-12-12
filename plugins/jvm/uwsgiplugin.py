@@ -79,7 +79,7 @@ if 'LD_RUN_PATH' in os.environ:
 else:
     os.environ['LD_RUN_PATH'] = JVM_LIBPATH[0][2:]
 
-if 'UWSGICONFIG_JVM_RELEASE' in os.environ:
+if os.environ.get('UWSGICONFIG_JVM_RELEASE'):
     release = '--release %s' % os.environ['UWSGICONFIG_JVM_RELEASE']
 else:
     release = ''
