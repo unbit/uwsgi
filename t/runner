@@ -91,8 +91,11 @@ class UwsgiTest(unittest.TestCase):
             self.testserver.wait()
             self.testserver.stdout.close()
 
-    def assert_GET_body(self, url_path, body_expected):
-        with requests.get(f"http://{UWSGI_HTTP}{url_path}") as r:
+    def assert_GET_body(self, url_path, body_expected, session=None):
+        if session is None:
+            session = requests
+
+        with session.get(f"http://{UWSGI_HTTP}{url_path}") as r:
             self.assertEqual(r.text, body_expected)
 
     def test_static_expires(self):
@@ -177,6 +180,10 @@ class UwsgiTest(unittest.TestCase):
         )
 
         self.assert_GET_body("/test.php", "PASS\n")
+
+        s = requests.Session()
+        for i in range(1, 3):
+            self.assert_GET_body("/testvar.php", f"t={i}\n", session=s)
 
     @unittest.skipUnless(*plugins_available(["jvm"]))
     def test_jvm_hellworld(self):

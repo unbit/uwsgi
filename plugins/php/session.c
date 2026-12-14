@@ -1,7 +1,12 @@
 #include "common.h"
 
 PS_OPEN_FUNC(uwsgi) {
+#if PHP_VERSION_ID >= 80600
+	/* save_path is a zend_string since PHP 8.6 */
+	PS_SET_MOD_DATA(ZSTR_VAL(save_path));
+#else
 	PS_SET_MOD_DATA((char *)save_path);
+#endif
 	return SUCCESS;
 }
 
@@ -45,6 +50,20 @@ PS_DESTROY_FUNC(uwsgi) {
 PS_GC_FUNC(uwsgi) {
 	return SUCCESS;
 }
+
+#if PHP_VERSION_ID >= 80600
+/*
+ * Since PHP 8.6 PS_MOD() wants the module to bring its own create_sid and
+ * validate_sid functions.  Use the ones PS_MOD() filled in before.
+ */
+PS_CREATE_SID_FUNC(uwsgi) {
+	return php_session_create_id(mod_data);
+}
+
+PS_VALIDATE_SID_FUNC(uwsgi) {
+	return php_session_validate_sid(mod_data, key);
+}
+#endif
 
 ps_module ps_mod_uwsgi = {
 	PS_MOD(uwsgi)
