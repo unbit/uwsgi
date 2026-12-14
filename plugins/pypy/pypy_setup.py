@@ -2,6 +2,7 @@ import sys
 import os
 sys.path.insert(0, '.')
 sys.path.extend(os.environ.get('PYTHONPATH', '').split(os.pathsep))
+import importlib.machinery
 import importlib.util
 import traceback
 import types
@@ -325,7 +326,8 @@ def uwsgi_pypy_file_loader(filename):
     global wsgi_application
     w = ffi.string(filename)
     c = 'application'
-    spec = importlib.util.spec_from_file_location("uwsgi_file_wsgi", w.decode())
+    loader = importlib.machinery.SourceFileLoader('uwsgi_file_wsgi', w.decode())
+    spec = importlib.util.spec_from_file_location("uwsgi_file_wsgi", w.decode(), loader=loader)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     wsgi_application = getattr(mod, c)
