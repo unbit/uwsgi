@@ -2,8 +2,10 @@ import sys
 import os
 sys.path.insert(0, '.')
 sys.path.extend(os.environ.get('PYTHONPATH', '').split(os.pathsep))
-import imp
+import importlib.machinery
+import importlib.util
 import traceback
+import types
 
 
 __name__ = '__main__'
@@ -324,7 +326,10 @@ def uwsgi_pypy_file_loader(filename):
     global wsgi_application
     w = ffi.string(filename)
     c = 'application'
-    mod = imp.load_source('uwsgi_file_wsgi', w.decode())
+    loader = importlib.machinery.SourceFileLoader('uwsgi_file_wsgi', w.decode())
+    spec = importlib.util.spec_from_file_location("uwsgi_file_wsgi", w.decode(), loader=loader)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     wsgi_application = getattr(mod, c)
 
 
@@ -530,7 +535,7 @@ lib.uwsgi_pypy_post_fork_hook = uwsgi_pypy_post_fork_hook
 Here we define the "uwsgi" virtual module
 """
 
-uwsgi = imp.new_module('uwsgi')
+uwsgi = types.ModuleType('uwsgi')
 sys.modules['uwsgi'] = uwsgi
 uwsgi.version = ffi.string(lib.uwsgi_pypy_version)
 uwsgi.hostname = ffi.string(lib.uwsgi.hostname)
