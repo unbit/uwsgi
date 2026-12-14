@@ -39,11 +39,17 @@ jobs:
       run: make all tests
 
   python:
-    runs-on: ubuntu-22.04
     strategy:
       matrix:
-        python-version: ["2.7", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+        os: ["ubuntu-22.04", "ubuntu.24-04", "ubuntu-26.04"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
         test-suite: [python, deadlocks]
+        include:
+          - os: "ubuntu-22.04"
+            python-version: "2.7"
+          - os: "ubuntu-26.04"
+            python-version: "3.14"
+    runs-on: ${{ matrix.os }}
     steps:
     - name: Add deadnakes ppa
       run: sudo add-apt-repository ppa:deadsnakes/ppa -y
@@ -54,7 +60,7 @@ jobs:
           libpcre2-dev libjansson-dev libcap2-dev \
           curl
     - name: Install distutils
-      if: contains(fromJson('["3.7","3.8","3.9","3.10","3.11"]'), matrix.python-version)
+      if: contains(fromJson('["3.10","3.11"]'), matrix.python-version)
       run: |
         sudo apt install --no-install-recommends -qqyf python${{ matrix.python-version }}-distutils \
     - uses: actions/checkout@v4

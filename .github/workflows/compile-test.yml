@@ -10,13 +10,20 @@ jobs:
   build:
     strategy:
       matrix:
-        libpcre: ["libpcre3-dev", "libpcre2-dev"]
-        os: ["ubuntu-22.04"]
+        libpcre: "libpcre2-dev"
+        os: ["ubuntu-22.04", "ubuntu-24.04", "ubuntu-26.04"]
         cc: [gcc, clang]
         include:
           - os: ubuntu-22.04
             php: "php8.1"
             php-config: "php-config8.1"
+            libpcre: "libpcre2-dev"
+          - os: ubuntu-24.04
+            php: "php8.3"
+            php-config: "php-config8.3"
+          - os: ubuntu-26.04
+            php: "php8.5"
+            php-config: "php-config8.5"
 
     runs-on: ${{ matrix.os }}
 
@@ -30,7 +37,7 @@ jobs:
         sudo apt update -qq
         sudo apt install --no-install-recommends -qqyf python3-dev \
           libxml2-dev ${{ matrix.libpcre }} libcap2-dev \
-          libargon2-0-dev libsodium-dev \
+          libargon2-dev libsodium-dev \
           ${{ matrix.php }}-dev lib${{ matrix.php }}-embed \
           liblua5.1-0-dev ruby-dev \
           libjansson-dev libldap2-dev libpq-dev \
