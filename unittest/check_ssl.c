@@ -15,7 +15,8 @@ char* bin2hex(const unsigned char *digest, size_t digest_len, char *hexstr)
 
 START_TEST(test_uwsgi_md5)
 {
-	char digest[16], hexstr[32];
+	unsigned char digest[16];
+	char hexstr[33];
 
 	uwsgi_md5("foobar", 6, digest);
 	ck_assert_str_eq(bin2hex(digest, 16, hexstr), "3858f62230ac3c915f300c664312c63f");
@@ -24,7 +25,8 @@ END_TEST
 
 START_TEST(test_uwsgi_sha1)
 {
-	char digest[20], hexstr[40];
+	unsigned char digest[20];
+	char hexstr[41];
 
 	uwsgi_sha1("foobar", 6, digest);
 	ck_assert_str_eq(bin2hex(digest, 20, hexstr), "8843d7f92416211de9ebb963ff4ce28125932878");
