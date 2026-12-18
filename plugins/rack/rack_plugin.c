@@ -191,11 +191,15 @@ error:
 	return NULL;
 }
 
+static const rb_data_type_t rb_uwsgi_io_data_type = {
+	.wrap_struct_name = "Uwsgi_IO",
+};
+
 VALUE rb_uwsgi_io_new(VALUE class, VALUE wr) {
 
 	struct wsgi_request *wsgi_req;
-	Data_Get_Struct(wr, struct wsgi_request, wsgi_req);
-	VALUE self = Data_Wrap_Struct(class , 0, 0, wsgi_req);
+	TypedData_Get_Struct(wr, struct wsgi_request, &rb_uwsgi_io_data_type, wsgi_req);
+	VALUE self = TypedData_Wrap_Struct(class , &rb_uwsgi_io_data_type, wsgi_req);
 
 	rb_obj_call_init(self, 0, NULL);
 
@@ -211,7 +215,7 @@ VALUE rb_uwsgi_io_init(int argc, VALUE *argv, VALUE self) {
 VALUE rb_uwsgi_io_gets(VALUE obj) {
 
 	struct wsgi_request *wsgi_req;
-	Data_Get_Struct(obj, struct wsgi_request, wsgi_req);
+	TypedData_Get_Struct(obj, struct wsgi_request, &rb_uwsgi_io_data_type, wsgi_req);
 
 	ssize_t rlen = 0;
 
@@ -242,7 +246,7 @@ VALUE rb_uwsgi_io_each(VALUE obj) {
 VALUE rb_uwsgi_io_read(VALUE obj, VALUE args) {
 
 	struct wsgi_request *wsgi_req;
-	Data_Get_Struct(obj, struct wsgi_request, wsgi_req);
+	TypedData_Get_Struct(obj, struct wsgi_request, &rb_uwsgi_io_data_type, wsgi_req);
 	long hint = 0;
 	int length_given = 0;
 
@@ -276,7 +280,7 @@ VALUE rb_uwsgi_io_read(VALUE obj, VALUE args) {
 VALUE rb_uwsgi_io_rewind(VALUE obj) {
 
 	struct wsgi_request *wsgi_req;
-	Data_Get_Struct(obj, struct wsgi_request, wsgi_req);
+	TypedData_Get_Struct(obj, struct wsgi_request, &rb_uwsgi_io_data_type, wsgi_req);
 	uwsgi_request_body_seek(wsgi_req, 0);
 	return Qnil;
 }
@@ -902,7 +906,7 @@ int uwsgi_rack_request(struct wsgi_request *wsgi_req) {
 
 	rb_hash_aset(env, rb_str_new2("rack.run_once"), Qfalse);
 
-	VALUE dws_wr = Data_Wrap_Struct(ur.rb_uwsgi_io_class, 0, 0, wsgi_req);
+	VALUE dws_wr = TypedData_Wrap_Struct(ur.rb_uwsgi_io_class, &rb_uwsgi_io_data_type, wsgi_req);
 
 	rb_hash_aset(env, rb_str_new2("rack.input"), rb_funcall(ur.rb_uwsgi_io_class, rb_intern("new"), 1, dws_wr ));
 
