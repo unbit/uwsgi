@@ -133,7 +133,7 @@ static int uwsgi_sni_cb(SSL *ssl, int *ad, void *arg) {
                 	usl = usl->next;
         	}
 		if (!uwsgi.subscription_dotsplit) break;
-		char *next = memchr(servername+1, '.', servername_len-1);
+		const char *next = memchr(servername+1, '.', servername_len-1);
 		if (next) {
 			servername_len -= next - servername;
 			servername = next;

@@ -250,7 +250,7 @@ PyObject *init_uwsgi3(void) {
 
 int uwsgi_python_init() {
 
-	char *pyversion = strchr(Py_GetVersion(), '\n');
+	const char *pyversion = strchr(Py_GetVersion(), '\n');
 	if (!pyversion) {
         	uwsgi_log_initial("Python version: %s\n", Py_GetVersion());
 	}
