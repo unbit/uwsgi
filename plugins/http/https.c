@@ -187,7 +187,7 @@ int hr_https_add_vars(struct http_session *hr, struct corerouter_peer *peer, str
 			OPENSSL_free(client_cert_der);
 			if (ret) return -1;
 
-                        X509_NAME *name = X509_get_subject_name(hr->ssl_client_cert);
+                        const X509_NAME *name = X509_get_subject_name(hr->ssl_client_cert);
                         if (name) {
                                 hr->ssl_client_dn = X509_NAME_oneline(name, NULL, 0);
                                 if (uwsgi_buffer_append_keyval(out, "HTTPS_DN", 8, hr->ssl_client_dn, strlen(hr->ssl_client_dn))) return -1;
