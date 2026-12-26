@@ -314,10 +314,10 @@ static PyObject* symimporter_load_module(PyObject *self, PyObject *args) {
 			modname = uwsgi_concat3("sym://", fullname2, "_py");
 
 			code = Py_CompileString(source, modname, Py_file_input);
-		if (!code) {
-			PyErr_Print();
-			goto shit;
-		}
+			if (!code) {
+				mod = NULL;
+				goto shit;
+			}
 			mod = PyImport_ExecCodeModuleEx(fullname, code, modname);
 
 			Py_DECREF(code);
@@ -350,7 +350,7 @@ shit:
 
 			code = Py_CompileString(source, modname, Py_file_input);
 			if (!code) {
-				PyErr_Print();
+				mod = NULL;
 				goto shit2;
 			}
                         mod = PyImport_ExecCodeModuleEx(fullname, code, modname);
@@ -371,9 +371,84 @@ clear:
         return Py_None;
 }
 
+#ifdef PYTHREE
+static PyObject* symimporter_is_package(PyObject *self, PyObject *args) {
+
+	char *fullname;
+
+	if (!PyArg_ParseTuple(args, "s:is_package", &fullname)) {
+		return NULL;
+	}
+
+	char *fullname2 = symbolize(fullname);
+	// modules win over packages, as in load_module
+	int is_package = !name_to_symbol_module(fullname2, "start") && name_to_symbol_pkg(fullname2, "start");
+	free(fullname2);
+
+	return PyBool_FromLong(is_package);
+}
+
+static PyObject* symimporter_find_spec(PyObject *self, PyObject *args) {
+
+	char *fullname;
+	PyObject *path = NULL;
+	PyObject *target = NULL;
+
+	if (!PyArg_ParseTuple(args, "s|OO:find_spec", &fullname, &path, &target)) {
+		return NULL;
+	}
+
+	PyObject *loader = PyObject_CallMethod(self, "find_module", "s", fullname);
+	if (!loader || loader == Py_None) return loader;
+
+	PyObject *spec = NULL;
+	PyObject *util = PyImport_ImportModule("importlib.util");
+	if (util) {
+		spec = PyObject_CallMethod(util, "spec_from_loader", "sO", fullname, loader);
+		Py_DECREF(util);
+	}
+	Py_DECREF(loader);
+	return spec;
+}
+
+static PyObject* symimporter_create_module(PyObject *self, PyObject *args) {
+
+	// use the default module creation
+	Py_INCREF(Py_None);
+	return Py_None;
+}
+
+static PyObject* symimporter_exec_module(PyObject *self, PyObject *args) {
+
+	PyObject *module;
+
+	if (!PyArg_ParseTuple(args, "O:exec_module", &module)) {
+		return NULL;
+	}
+
+	PyObject *name = PyObject_GetAttrString(module, "__name__");
+	if (!name) return NULL;
+
+	// the module is already in sys.modules, so load_module runs the code in it
+	PyObject *ret = PyObject_CallMethod(self, "load_module", "O", name);
+	Py_DECREF(name);
+	if (!ret) return NULL;
+	Py_DECREF(ret);
+
+	Py_INCREF(Py_None);
+	return Py_None;
+}
+#endif
+
 static PyMethodDef symimporter_methods[] = {
 	{"find_module", symimporter_find_module, METH_VARARGS},
  	{"load_module", symimporter_load_module, METH_VARARGS},
+#ifdef PYTHREE
+	{"is_package", symimporter_is_package, METH_VARARGS},
+	{"find_spec", symimporter_find_spec, METH_VARARGS},
+	{"create_module", symimporter_create_module, METH_VARARGS},
+	{"exec_module", symimporter_exec_module, METH_VARARGS},
+#endif
 	{ NULL, NULL },
 };
 
