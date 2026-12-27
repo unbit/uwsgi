@@ -585,7 +585,7 @@ static void activate_user_config(const char *filename, const char *doc_root, siz
 
 	// get dirname (path) from filename
 	size_t path_len = (strrchr(filename, DEFAULT_SLASH) - filename) + 1;
-	char path[path_len];
+	char path[path_len + 1];
 	memcpy(path, filename, path_len);
 	path[path_len] = '\0';
 
