@@ -233,7 +233,7 @@ void *uwsgi_python_tracebacker_thread(void *foobar) {
 					iov[8].iov_base = " line = ";
 					iov[8].iov_len = 8;
 #ifdef PYTHREE
-                                	PyObject *st_line_utf8 = PyUnicode_AsEncodedString(st_line, "ASCII", "strict");
+                                	st_line_utf8 = PyUnicode_AsEncodedString(st_line, "ASCII", "strict");
                                 	if (!st_line_utf8) {
 						if (thread_name_need_free) free(iov[1].iov_base);
                                         	Py_DECREF(st_filename_utf8);
